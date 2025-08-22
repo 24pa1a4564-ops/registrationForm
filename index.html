@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Registration Form</title>
+   <style>
+    .outer {
+  display: flex;
+  flex-direction: column;
+  border: none;
+  width: 100%;
+  background-color: #e5eaf5;
+  padding: 20px;
+  box-shadow: 5px 5px 3px #dcdcdc;
+  min-width: auto;
+}
+body {
+  background-color: lightgray;
+  font-family: "Lucida Sans", "Lucida Sans Regular", "Lucida Grande",
+    "Lucida Sans Unicode", Geneva, Verdana, sans-serif;
+  display: flex;
+  justify-content: center;
+  width: auto;
+  height: 100%;
+  width: 100%;
+  min-height: 100vh;
+}
+#heading {
+  font-size: 2.5rem;
+  display: block;
+  text-align: center;
+  font-weight: 700;
+  color: #2e4053;
+  text-decoration: dotted;
+}
+
+#formelement {
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  display: flex;
+  width: 0.5;
+  box-shadow: 5px 5px 3px grey;
+
+  text-align: justify;
+  margin-top: 20px;
+  margin-bottom: 50px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+form > div {
+  padding: 2.5rem;
+  font-size: xx-large;
+  font-weight: bolder;
+  color: #666;
+  text-align: center;
+  width: 60rem;
+  background-color: #f9f9f9;
+}
+
+input[type="text"] {
+  width: 30rem;
+  height: 3rem;
+  font-size: 2rem;
+  text-align: center;
+  background-color: #f9f9f9;
+  border-radius: 5%;
+  color: hotpink;
+  box-shadow: 2px 2px 0px 0px grey;
+}
+
+input[type="email"] {
+  width: 30rem;
+  height: 3rem;
+  font-size: 2rem;
+  text-align: center;
+  background-color: #f9f9f9;
+  border-radius: 5%;
+  color: hotpink;
+  box-shadow: 2px 2px 0px 0px grey;
+}
+
+input[type="password"] {
+  width: 30rem;
+  height: 3rem;
+  font-size: 2rem;
+  text-align: center;
+  background-color: #f9f9f9;
+  border-radius: 5%;
+  box-shadow: 2px 2px 0px 0px grey;
+}
+
+input[type="date"] {
+  width: 30rem;
+  height: 3rem;
+  font-size: 2rem;
+  text-align: center;
+  background-color: #f9f9f9;
+  border-radius: 5%;
+  box-shadow: 2px 2px 0px 0px grey;
+  color: deeppink;
+}
+
+input[type="checkbox"] {
+  width: 40px;
+  height: 40px;
+}
+
+::placeholder {
+  color: deeppink;
+}
+
+button {
+  background-color: #ffc107;
+  color: white;
+  width: 10rem;
+  height: 3rem;
+  text-align: center;
+  font-weight: bold;
+  font-size: larger;
+  border-radius: 10%;
+}
+
+#data {
+  border: 2px solid black;
+  font-size: xx-large;
+  padding: 5px;
+  margin: 10px;
+  margin-bottom: 50px;
+}
+
+   </style>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+  let users = JSON.parse(localStorage.getItem("users")) || [];
+  let form = document.getElementById("formelement");
+  const email = document.getElementById("mail");
+  const existWarning = document.getElementById("exist");
+  const warning = document.getElementById("alert");
+
+  // Add email input listener for validation
+  email.addEventListener("input", () => validate(email));
+
+  function validate(element) {
+    if (element.validity.typeMismatch) {
+      element.setCustomValidity("The Email is not in the right format!!!");
+      element.reportValidity();
+    } else {
+      element.setCustomValidity("");
+    }
+  }
+
+  // Display users on page load
+  displayUsers();
+
+  // Submit handler
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    // Validate email
+    if (!email.checkValidity()) {
+      email.reportValidity();
+      return;
+    }
+
+    let name = document.getElementById("name").value.trim();
+    let mail = email.value.trim();  // Use `email` element directly
+    let pwd = document.getElementById("pwd").value.trim();
+    let dob = document.getElementById("dob").value.trim();
+    let checkbox = document.getElementById("accept").checked;
+
+    // Check for existing email
+    if (users.some(user => user.mail === mail)) {
+      existWarning.innerHTML = "Email already exists, try a new one";
+      return;
+    } else {
+      existWarning.innerHTML = "";
+    }
+
+    // Age validation
+    let birthdate = new Date(dob);
+    let today = new Date();
+    let age = today.getFullYear() - birthdate.getFullYear();
+    let monthDiff = today.getMonth() - birthdate.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthdate.getDate())) {
+      age--;
+    }
+
+    if (age < 18 || age > 55) {
+      warning.innerHTML = "Your age should be between 18-55";
+      return;
+    }
+
+    warning.innerHTML = "";
+
+    // Save user
+    let userobj = {
+      name: name,
+      mail: mail,
+      password: pwd,
+      dob: dob,
+      checkbox: checkbox,
+    };
+    users.push(userobj);
+    localStorage.setItem("users", JSON.stringify(users));
+
+    form.reset();
+    alert("Successfully registered");
+    displayUsers();
+  });
+
+  // Display users in table
+  function displayUsers() {
+    let data = document.getElementById("userdata");
+    data.innerHTML = "";
+    users = JSON.parse(localStorage.getItem("users")) || [];
+
+    users.forEach(user => {
+      let userData = `<tr>
+        <td>${user.name}</td>
+        <td>${user.mail}</td>
+        <td>${user.password}</td>
+        <td>${user.dob}</td>
+        <td>${user.checkbox ? "Yes" : "No"}</td>
+      </tr>`;
+      data.innerHTML += userData;
+    });
+  }
+});
+
+</script>   
+  </head>
+  <body>
+    <div class="outer">
+      <div id="heading">
+        <h1>Registration Form</h1>
+      </div>
+      <form id="formelement">
+        <div>
+          <label for="name">Name</label><br />
+          <input type="text" id="name" placeholder="Enter your full name" required/>
+        </div>
+        <div>
+          <label for="mail">Email</label><br />
+          <input type="email" id="mail" placeholder="Enter email" required />
+          <p id="exist"></p>
+        </div>
+        <div>
+          <label for="pwd">Password</label><br />
+          <input type="password" id="pwd" placeholder="Enter password" required/>
+        </div>
+        <div>
+          <label for="dob">Date Of Birth</label><br />
+          <input type="date" id="dob" required />
+          <p id="alert"></p>
+        </div>
+        <div>
+          <input type="checkbox" id="accept" required />
+          <label for="accept">Accept Terms & Conditions</label>
+        </div>
+        <div id="submit">
+          <button type="submit">Submit</button>
+        </div>
+      </form>
+
+      <table id="data" border="1">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Password</th>
+            <th>Date of Birth</th>
+            <th>Accepted terms?</th>
+          </tr>
+        </thead>
+        <tbody id="userdata"></tbody>
+      </table>
+    </div>
+  </body>
+</html>
